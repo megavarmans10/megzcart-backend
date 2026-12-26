@@ -1,0 +1,103 @@
+/**
+ * 12 Commercial Product Categories for Megzcart.
+ * Each category links to real high-resolution Unsplash photography.
+ */
+
+export const INITIAL_CATEGORIES = [
+  {
+    id: 'electronics',
+    slug: 'electronics',
+    name: 'Electronics',
+    description: 'Audio gear, cameras, smart speakers, and home entertainment.',
+    image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80',
+    accent: '#0F1E36',
+  },
+  {
+    id: 'smartphones',
+    slug: 'smartphones',
+    name: 'Smartphones',
+    description: 'Flagship 5G phones, foldables, and everyday smartphones.',
+    image: 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=800&q=80',
+    accent: '#1A2F52',
+  },
+  {
+    id: 'laptops',
+    slug: 'laptops',
+    name: 'Laptops',
+    description: 'Ultrabooks, creator workstations, and gaming powerhouses.',
+    image: 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=800&q=80',
+    accent: '#1E293B',
+  },
+  {
+    id: 'accessories',
+    slug: 'accessories',
+    name: 'Accessories',
+    description: 'Chargers, keyboards, mice, cases, and everyday tech carry.',
+    image: 'https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?auto=format&fit=crop&w=800&q=80',
+    accent: '#334155',
+  },
+  {
+    id: 'mens-fashion',
+    slug: 'mens-fashion',
+    name: "Men's Fashion",
+    description: 'Tailored essentials, casual shirts, denim, and outerwear.',
+    image: 'https://images.unsplash.com/photo-1617137968427-85924c800a22?auto=format&fit=crop&w=800&q=80',
+    accent: '#292524',
+  },
+  {
+    id: 'womens-fashion',
+    slug: 'womens-fashion',
+    name: "Women's Fashion",
+    description: 'Contemporary silhouettes, ethnic fusion, dresses, and knitwear.',
+    image: 'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=800&q=80',
+    accent: '#7C2D12',
+  },
+  {
+    id: 'footwear',
+    slug: 'footwear',
+    name: 'Footwear',
+    description: 'Performance sneakers, leather loafers, boots, and sandals.',
+    image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=80',
+    accent: '#991B1B',
+  },
+  {
+    id: 'watches',
+    slug: 'watches',
+    name: 'Watches',
+    description: 'Classic chronographs, minimalist quartz, and smartwatches.',
+    image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80',
+    accent: '#0F172A',
+  },
+  {
+    id: 'home-kitchen',
+    slug: 'home-kitchen',
+    name: 'Home and Kitchen',
+    description: 'Coffee brewers, cookware, lighting, and modern living decor.',
+    image: 'https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=800&q=80',
+    accent: '#44403C',
+  },
+  {
+    id: 'beauty-personal-care',
+    slug: 'beauty-personal-care',
+    name: 'Beauty and Personal Care',
+    description: 'Dermatologist-inspired skincare, fragrances, and grooming.',
+    image: 'https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=800&q=80',
+    accent: '#831843',
+  },
+  {
+    id: 'sports-fitness',
+    slug: 'sports-fitness',
+    name: 'Sports and Fitness',
+    description: 'Training gear, yoga mats, dumbbells, and outdoor essentials.',
+    image: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=800&q=80',
+    accent: '#14532D',
+  },
+  {
+    id: 'books-stationery',
+    slug: 'books-stationery',
+    name: 'Books and Stationery',
+    description: 'Bestselling reads, hardcover journals, fountain pens, and desk tools.',
+    image: 'https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=800&q=80',
+    accent: '#3F3F46',
+  },
+];

@@ -1,0 +1,67 @@
+/**
+ * Demo Coupon Configurations for Megzcart.
+ * All expiry dates are in the future relative to 2026-12-23 so coupons work out-of-the-box.
+ */
+
+export const INITIAL_COUPONS = [
+  {
+    id: 'cpn-welcome10',
+    code: 'WELCOME10',
+    type: 'percent',
+    value: 10,
+    maxDiscount: 2000,
+    minOrderAmount: 999,
+    description: '10% off on your first order above ₹999 (up to ₹2,000).',
+    expiryDate: '2027-12-31',
+    active: true,
+    usageCount: 342,
+  },
+  {
+    id: 'cpn-megzcart15',
+    code: 'MEGZCART15',
+    type: 'percent',
+    value: 15,
+    maxDiscount: 4000,
+    minOrderAmount: 3999,
+    description: '15% festive savings on orders above ₹3,999 (up to ₹4,000).',
+    expiryDate: '2027-06-30',
+    active: true,
+    usageCount: 198,
+  },
+  {
+    id: 'cpn-freeship',
+    code: 'FREESHIP',
+    type: 'shipping',
+    value: 0,
+    maxDiscount: 299,
+    minOrderAmount: 499,
+    description: 'Waives delivery charges on orders above ₹499.',
+    expiryDate: '2027-12-31',
+    active: true,
+    usageCount: 514,
+  },
+  {
+    id: 'cpn-save200',
+    code: 'SAVE200',
+    type: 'fixed',
+    value: 200,
+    maxDiscount: 200,
+    minOrderAmount: 1499,
+    description: 'Flat ₹200 instant discount on carts of ₹1,499 or more.',
+    expiryDate: '2027-09-30',
+    active: true,
+    usageCount: 276,
+  },
+  {
+    id: 'cpn-expired',
+    code: 'OLDDEAL50',
+    type: 'percent',
+    value: 50,
+    maxDiscount: 1000,
+    minOrderAmount: 500,
+    description: 'Expired archival promo used to demonstrate expiry validation.',
+    expiryDate: '2025-01-01',
+    active: true,
+    usageCount: 89,
+  },
+];
