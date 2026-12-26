@@ -24,6 +24,19 @@ const timelineSchema = new mongoose.Schema(
   { _id: false }
 );
 
+const emailLogSchema = new mongoose.Schema(
+  {
+    type: { type: String, required: true }, // 'order_confirmation' | 'admin_new_order' | 'status_update' | 'admin_delivered'
+    to: { type: String, default: '' },
+    status: { type: String, default: '' },
+    sent: { type: Boolean, default: false },
+    reason: { type: String, default: '' },
+    messageId: { type: String, default: '' },
+    sentAt: { type: Date, default: Date.now },
+  },
+  { _id: false }
+);
+
 const orderSchema = new mongoose.Schema(
   {
     orderNumber: { type: String, required: true, unique: true, index: true },
@@ -72,6 +85,7 @@ const orderSchema = new mongoose.Schema(
     },
     items: { type: [orderItemSchema], default: [] },
     timeline: { type: [timelineSchema], default: [] },
+    emailLogs: { type: [emailLogSchema], default: [] },
   },
   { timestamps: true }
 );
@@ -108,6 +122,7 @@ orderSchema.methods.toClientJSON = function toClientJSON() {
       selectedSize: i.selectedSize,
     })),
     timeline: this.timeline,
+    emailLogs: this.emailLogs || [],
     createdAt: this.createdAt,
   };
 };

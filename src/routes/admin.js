@@ -6,6 +6,7 @@ import { Category } from '../models/Category.js';
 import { Coupon } from '../models/Coupon.js';
 import { Notification } from '../models/Notification.js';
 import { requireAuth, requireAdmin } from '../middleware/auth.js';
+import { sendTestEmail, verifySmtpConnection } from '../services/emailService.js';
 
 const router = Router();
 router.use(requireAuth, requireAdmin);
@@ -141,6 +142,21 @@ router.patch('/notifications/read-all', async (req, res, next) => {
   } catch (err) {
     next(err);
   }
+});
+
+// GET /api/v1/admin/email-status (Check SMTP connection health)
+router.get('/email-status', async (req, res) => {
+  const status = await verifySmtpConnection();
+  res.json(status);
+});
+
+// POST /api/v1/admin/test-email (Send a test email to ADMIN_EMAIL or provided address)
+router.post('/test-email', async (req, res) => {
+  const result = await sendTestEmail(req.body?.to);
+  if (!result.sent) {
+    return res.status(400).json({ ok: false, ...result });
+  }
+  res.json({ ok: true, ...result });
 });
 
 export default router;

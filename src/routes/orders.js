@@ -8,6 +8,8 @@ import {
   sendOrderConfirmationEmail,
   sendAdminNewOrderEmail,
   sendOrderStatusEmail,
+  sendAdminDeliveredEmail,
+  ORDER_STAGES,
 } from '../services/emailService.js';
 
 const router = Router();
@@ -23,7 +25,7 @@ const TAX_RATE = 0.05;
 function makeOrderNumber() {
   const ts = Date.now().toString(36).slice(-5).toUpperCase();
   const rnd = Math.floor(100 + Math.random() * 900);
-  return `NX-${ts}${rnd}`;
+  return `MC-${ts}${rnd}`;
 }
 
 // POST /api/v1/orders (Customer account REQUIRED — verifies prices & stock server-side)
@@ -153,13 +155,52 @@ router.post('/', requireAuth, requireCustomer, async (req, res, next) => {
       orderNumber: order.orderNumber,
     });
 
-    // Dispatch automatic emails asynchronously (do not fail order creation if SMTP is not set yet)
-    Promise.allSettled([
+    // Await automatic emails cleanly so cloud hosts (Render) never drop pending SMTP sockets
+    const [customerMailResult, adminMailResult] = await Promise.allSettled([
       sendOrderConfirmationEmail(order),
       sendAdminNewOrderEmail(order),
-    ]).catch(() => {});
+    ]);
 
-    res.status(201).json({ order: order.toClientJSON() });
+    const customerMail =
+      customerMailResult.status === 'fulfilled'
+        ? customerMailResult.value
+        : { sent: false, to: order.customerEmail, reason: customerMailResult.reason?.message || 'Error' };
+    const adminMail =
+      adminMailResult.status === 'fulfilled'
+        ? adminMailResult.value
+        : { sent: false, to: process.env.ADMIN_EMAIL || '', reason: adminMailResult.reason?.message || 'Error' };
+
+    order.emailLogs.push(
+      {
+        type: 'order_confirmation',
+        to: customerMail.to || order.customerEmail,
+        status: order.status,
+        sent: Boolean(customerMail.sent),
+        reason: customerMail.reason || '',
+        messageId: customerMail.messageId || '',
+        sentAt: new Date(),
+      },
+      {
+        type: 'admin_new_order',
+        to: adminMail.to || process.env.ADMIN_EMAIL || '',
+        status: order.status,
+        sent: Boolean(adminMail.sent),
+        reason: adminMail.reason || '',
+        messageId: adminMail.messageId || '',
+        sentAt: new Date(),
+      }
+    );
+    await order.save();
+
+    res.status(201).json({
+      order: order.toClientJSON(),
+      emailNotifications: {
+        customerConfirmationSent: Boolean(customerMail.sent),
+        adminAlertSent: Boolean(adminMail.sent),
+        customerReason: customerMail.sent ? '' : customerMail.reason || '',
+        adminReason: adminMail.sent ? '' : adminMail.reason || '',
+      },
+    });
   } catch (err) {
     next(err);
   }
@@ -202,23 +243,15 @@ router.get('/:orderNumber', requireAuth, async (req, res, next) => {
 // PATCH /api/v1/orders/:orderNumber/status (Admin only -> sends automatic status/delivery email to user!)
 router.patch('/:orderNumber/status', requireAuth, requireAdmin, async (req, res, next) => {
   try {
-    const { status } = req.body;
-    const validStatuses = [
-      'Order Placed',
-      'Confirmed',
-      'Processing',
-      'Packed',
-      'Shipped',
-      'Out for Delivery',
-      'Delivered',
-    ];
-    if (!validStatuses.includes(status)) {
+    const { status, note = '' } = req.body;
+    if (!ORDER_STAGES.includes(status)) {
       return res.status(400).json({ message: 'Invalid order status.' });
     }
 
     const order = await Order.findOne({ orderNumber: req.params.orderNumber });
     if (!order) return res.status(404).json({ message: 'Order not found.' });
 
+    const cleanNote = String(note || '').trim();
     order.status = status;
     if (status === 'Delivered' && order.paymentMethod === 'Cash on Delivery') {
       order.paymentStatus = 'Paid on Delivery';
@@ -227,15 +260,70 @@ router.patch('/:orderNumber/status', requireAuth, requireAdmin, async (req, res,
       order.timeline.push({
         status,
         timestamp: new Date(),
-        note: `Order updated to "${status}" by administrator.`,
+        note: cleanNote || `Order updated to "${status}" by store owner (admin).`,
       });
     }
+
+    // Create Admin Notification log on delivery completion
+    if (status === 'Delivered') {
+      await Notification.create({
+        type: 'order',
+        title: `Delivered: ${order.orderNumber}`,
+        message: `Order for ${order.customerName} was marked Delivered and customer was emailed.`,
+        orderNumber: order.orderNumber,
+      });
+    }
+
+    // Await automatic delivery/status update emails reliably
+    const emailTasks = [sendOrderStatusEmail(order, status, cleanNote)];
+    if (status === 'Delivered') {
+      emailTasks.push(sendAdminDeliveredEmail(order));
+    }
+    const [custResult, adminDelivResult] = await Promise.allSettled(emailTasks);
+
+    const custMail =
+      custResult.status === 'fulfilled'
+        ? custResult.value
+        : { sent: false, to: order.customerEmail, reason: custResult.reason?.message || 'Error' };
+
+    order.emailLogs.push({
+      type: 'status_update',
+      to: custMail.to || order.customerEmail,
+      status,
+      sent: Boolean(custMail.sent),
+      reason: custMail.reason || '',
+      messageId: custMail.messageId || '',
+      sentAt: new Date(),
+    });
+
+    let adminDeliveredSent = false;
+    if (adminDelivResult) {
+      const admMail =
+        adminDelivResult.status === 'fulfilled'
+          ? adminDelivResult.value
+          : { sent: false, to: process.env.ADMIN_EMAIL || '', reason: adminDelivResult.reason?.message || 'Error' };
+      adminDeliveredSent = Boolean(admMail.sent);
+      order.emailLogs.push({
+        type: 'admin_delivered',
+        to: admMail.to || process.env.ADMIN_EMAIL || '',
+        status,
+        sent: adminDeliveredSent,
+        reason: admMail.reason || '',
+        messageId: admMail.messageId || '',
+        sentAt: new Date(),
+      });
+    }
+
     await order.save();
 
-    // Send automatic status / delivery email to the customer
-    sendOrderStatusEmail(order, status).catch(() => {});
-
-    res.json({ order: order.toClientJSON() });
+    res.json({
+      order: order.toClientJSON(),
+      emailNotifications: {
+        customerUpdateSent: Boolean(custMail.sent),
+        customerReason: custMail.sent ? '' : custMail.reason || '',
+        ...(status === 'Delivered' ? { adminDeliveredSent } : {}),
+      },
+    });
   } catch (err) {
     next(err);
   }

@@ -6,6 +6,7 @@ import multer from 'multer';
 import rateLimit from 'express-rate-limit';
 import { connectDB } from './config/db.js';
 import { initCloudinary } from './config/cloudinary.js';
+import { verifySmtpConnection } from './services/emailService.js';
 
 import authRoutes from './routes/auth.js';
 import productRoutes from './routes/products.js';
@@ -110,6 +111,7 @@ const HOST = '0.0.0.0';
 
 async function start() {
   initCloudinary();
+  verifySmtpConnection().catch(() => {});
   await connectDB();
   app.listen(PORT, HOST, () => {
     console.log(`[Megzcart Backend] Running at http://localhost:${PORT} (bound to ${HOST})`);
