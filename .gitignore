@@ -1,3 +1,12 @@
 node_modules
 .env
 .env.local
+dist
+*.log
+.DS_Store
+
+# Separate local folders not part of megzcart-backend repo
+backend/
+frontend/
+first.try/
+mega.frontend/
